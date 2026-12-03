@@ -3,6 +3,10 @@ name: Build installers
 on:
   workflow_dispatch:
 
+defaults:
+  run:
+    working-directory: FizzDungeon
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -16,7 +20,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: FizzDungeon-Windows-Setup
-          path: dist/*.exe
+          path: FizzDungeon/dist/*.exe
 
   build-android:
     runs-on: ubuntu-latest
@@ -38,4 +42,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: FizzDungeon-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: FizzDungeon/android/app/build/outputs/apk/debug/app-debug.apk
