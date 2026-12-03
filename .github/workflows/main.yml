@@ -3,43 +3,71 @@ name: Build installers
 on:
   workflow_dispatch:
 
-defaults:
-  run:
-    working-directory: FizzDungeon
-
 jobs:
   build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+
+      - name: Setup Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
         with:
-          node-version: 20
-      - run: npm install
-      - run: npm run win
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Export Windows EXE
+        working-directory: FizzDungeon
+        run: |
+          mkdir -p export
+          godot --headless --export-release "Windows Desktop" export/FizzDungeon.exe
+
+      - name: Build Windows Installer
+        uses: Minionguyjpro/Inno-Setup-Action@v1.2.2
+        with:
+          path: FizzDungeon/installer.iss
+
       - uses: actions/upload-artifact@v4
         with:
           name: FizzDungeon-Windows-Setup
-          path: FizzDungeon/dist/*.exe
+          path: FizzDungeon/installer/*.exe
 
   build-android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - run: npm install
-      - run: |
-          [ -d android ] || npx cap add android
-          if [ -f scripts/patch-android.js ]; then node scripts/patch-android.js; fi
-          npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Configure Debug Keystore & Export APK
+        working-directory: FizzDungeon
+        run: |
+          mkdir -p export
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+          mkdir -p ~/.config/godot
+          cat <<EOF > ~/.config/godot/editor_settings-4.3.tres
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$PWD/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          godot --headless --export-debug "Android" export/FizzDungeon.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: FizzDungeon-Android-APK
-          path: FizzDungeon/android/app/build/outputs/apk/debug/app-debug.apk
+          path: FizzDungeon/export/*.apk
