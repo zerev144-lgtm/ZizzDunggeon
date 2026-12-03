@@ -1,0 +1,41 @@
+{
+  "name": "fizz-dungeon",
+  "version": "1.0.0",
+  "description": "Fizz Dungeon",
+  "author": "Fizz Dungeon",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "win": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.fizz.dungeon",
+    "productName": "Fizz Dungeon",
+    "files": [
+      "electron/**",
+      "www/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
