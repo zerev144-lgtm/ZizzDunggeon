@@ -14,6 +14,7 @@ jobs:
         with:
           version: 4.3.0
           use-dotnet: false
+          include-templates: true
 
       - name: Export Windows EXE
         run: |
@@ -48,6 +49,7 @@ jobs:
         with:
           version: 4.3.0
           use-dotnet: false
+          include-templates: true
 
       - name: Configure Debug Keystore & Export APK
         run: |
@@ -69,4 +71,5 @@ jobs:
         with:
           name: FizzDungeon-Android-APK
           path: export/*.apk
+
 
