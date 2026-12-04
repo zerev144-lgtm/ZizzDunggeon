@@ -17,6 +17,7 @@ jobs:
 
       - name: Export Windows EXE
         working-directory: FizzDungeon
+
         run: |
           mkdir -p export
           godot --headless --export-release "Windows Desktop" export/FizzDungeon.exe
