@@ -16,8 +16,6 @@ jobs:
           use-dotnet: false
 
       - name: Export Windows EXE
-        working-directory: FizzDungeon
-
         run: |
           mkdir -p export
           godot --headless --export-release "Windows Desktop" export/FizzDungeon.exe
@@ -25,12 +23,12 @@ jobs:
       - name: Build Windows Installer
         uses: Minionguyjpro/Inno-Setup-Action@v1.2.2
         with:
-          path: FizzDungeon/installer.iss
+          path: installer.iss
 
       - uses: actions/upload-artifact@v4
         with:
           name: FizzDungeon-Windows-Setup
-          path: FizzDungeon/installer/*.exe
+          path: installer/*.exe
 
   build-android:
     runs-on: ubuntu-latest
@@ -52,7 +50,6 @@ jobs:
           use-dotnet: false
 
       - name: Configure Debug Keystore & Export APK
-        working-directory: FizzDungeon
         run: |
           mkdir -p export
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
@@ -71,4 +68,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: FizzDungeon-Android-APK
-          path: FizzDungeon/export/*.apk
+          path: export/*.apk
+
