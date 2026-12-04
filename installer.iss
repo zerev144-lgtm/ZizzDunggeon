@@ -1,6 +1,6 @@
 [Setup]
 AppName=Fizz Dungeon
-AppVersion=1.0
+AppVersion=1.1
 DefaultDirName={autopf}\Fizz Dungeon
 DefaultGroupName=Fizz Dungeon
 OutputBaseFilename=FizzDungeon-Setup
